@@ -1,157 +1,148 @@
-# Sistema de Controle de Servo Motor com MPU6050
+ ## Sistema de Controle de Servo Motor com MPU6050 na RP2040
 
-## Descrição
+Este projeto demonstra um sistema de controle em tempo real para um servo motor SG90, utilizando a inclinação medida por um sensor de aceleração e giroscópio MPU6050. O cérebro da operação é um microcontrolador Raspberry Pi Pico (RP2040), que lê os dados do sensor, calcula o ângulo de inclinação, mapeia esse valor para o range do servo e exibe as informações tanto no monitor serial quanto em um display OLED SSD1306.
 
-Este projeto implementa um sistema de controle de servo motor baseado na inclinação medida pelo sensor MPU6050. O sistema utiliza um Raspberry Pi Pico (RP2040) para ler dados do acelerômetro, calcular o ângulo de inclinação e controlar um servo motor SG90 em tempo real. Os dados são exibidos tanto no monitor serial quanto em um display OLED SSD1306.
+🛠️ ## Componentes Utilizados
 
-## Componentes Utilizados
+*   **Microcontrolador:** Raspberry Pi Pico
+*   **Sensor:** MPU6050 (Acelerômetro + Giroscópio)
+*   **Atuador:** Servo Motor SG90
+*   **Display:** Display OLED I2C SSD1306 (128x64 pixels)
+*   Protoboard e Jumpers para as conexões.
 
-- **Raspberry Pi Pico (RP2040)**: Microcontrolador principal
-- **MPU6050**: Sensor de aceleração e giroscópio
-- **Servo Motor SG90**: Motor servo para controle de posição
-- **Display OLED SSD1306**: Display I2C para visualização dos dados
+✨ ## Funcionalidades
 
-## Funcionalidades
+*   **Leitura do Sensor MPU6050:** Leitura contínua dos eixos X, Y e Z do acelerômetro para calcular o ângulo de inclinação.
+*   **Controle Preciso do Servo Motor:** O ângulo de inclinação (de -90° a +90°) é mapeado para controlar a posição do servo motor (de 0° a 180°), utilizando PWM (Pulse Width Modulation).
+*   **Visualização de Dados em Tempo Real:**
+    *   **Monitor Serial:** Exibe o ângulo de inclinação calculado e a posição correspondente do servo.
+    *   **Display OLED:** Mostra o ângulo atual de forma clara e um sistema de alerta visual.
+*   **Sistema de Alerta:** Quando a inclinação ultrapassa um limite pré-definido (60 graus), uma mensagem "Atencao!" é exibida no display.
 
-### 1. Leitura do Sensor MPU6050
-- Leitura contínua dos eixos X, Y e Z do acelerômetro
-- Cálculo do ângulo de inclinação em relação ao eixo X
-- Conversão dos valores brutos para unidades de gravidade (g)
+🔌 ## Conexões dos Pinos
 
-### 2. Controle do Servo Motor
-- Mapeamento do ângulo de inclinação (-90° a +90°) para o range do servo (0° a 180°)
-- Controle PWM preciso com frequência de 50Hz
-- Pulso de largura variável entre 500μs e 2500μs
+| Componente           | Pino no Componente | Pino GPIO no Raspberry Pi Pico | Alimentação |
+| :------------------- | :----------------- | :----------------------------- | :---------- |
+| **MPU6050 (I2C0)**   | SDA                | GPIO 0                         | 3.3V        |
+|                      | SCL                | GPIO 1                         | 3.3V        |
+| **Servo Motor SG90** | Sinal (Laranja)    | GPIO 2                         | 5V (VBUS)   |
+| **Display (I2C1)**   | SDA                | GPIO 14                        | 3.3V        |
+|                      | SCL                | GPIO 15                        | 3.3V        |
 
-### 3. Interface de Visualização
-- **Monitor Serial**: Exibe valores brutos dos eixos, ângulo calculado e posição do servo
-- **Display OLED**: Mostra o ângulo atual em tempo real
-- **Sistema de Alerta**: Exibe "ALERTA!" quando o ângulo ultrapassa 60°
+**Nota:** Não se esqueça de conectar todos os pinos GND dos componentes ao GND do Raspberry Pi Pico.
 
-## Conexões dos Pinos
+📂 ## Estrutura do Projeto
 
-### MPU6050 (I2C0)
-- **SDA**: GPIO 0
-- **SCL**: GPIO 1
-- **VCC**: 3.3V
-- **GND**: GND
-
-### Servo Motor SG90
-- **Sinal**: GPIO 2
-- **VCC**: 5V
-- **GND**: GND
-
-### Display OLED SSD1306 (I2C1)
-- **SDA**: GPIO 14
-- **SCL**: GPIO 15
-- **VCC**: 3.3V
-- **GND**: GND
-
-## Estrutura do Projeto
+O código é organizado de forma modular, com drivers específicos para cada componente de hardware, facilitando a manutenção e reutilização.
 
 ```
-MPU6050-e-servo/
-├── CMakeLists.txt              # Configuração do build
-├── pico_sdk_import.cmake       # Importação do SDK
-├── src/
-│   ├── main.c                  # Programa principal
-│   └── drivers/
-│       ├── mpu6050/
-│       │   ├── mpu6050.c      # Driver do sensor MPU6050
-│       │   └── mpu6050.h      # Header do driver
-│       ├── servo/
-│       │   ├── servo.c         # Driver do servo motor
-│       │   └── servo.h         # Header do driver
-│       └── display/
-│           ├── display.c       # Driver do display OLED
-│           ├── display.h       # Header do driver
-│           ├── ssd1306.c      # Driver SSD1306
-│           ├── ssd1306.h      # Header SSD1306
-│           └── font.h         # Fontes para o display
+.
+├── CMakeLists.txt          # Arquivo de configuração do build para o CMake
+├── main.c                  # Lógica principal da aplicação
+├── pico_sdk_import.cmake   # Script para importação do SDK do Pico
+└── src/
+    └── drivers/
+        ├── display/          # Driver para o display OLED SSD1306
+        │   ├── display.c
+        │   ├── display.h
+        │   ├── font.h
+        │   ├── ssd1306.c
+        │   └── ssd1306.h
+        ├── mpu6050/          # Driver para o sensor MPU6050
+        │   ├── mpu6050.c
+        │   └── mpu6050.h
+        └── servo/            # Driver para o servo motor
+            ├── servo.c
+            └── servo.h
 ```
 
-## Como Usar
+🚀 ## Como Compilar e Usar
 
-### 1. Compilação
+Este projeto utiliza o SDK do Raspberry Pi Pico e o CMake para compilação.
+
+### Pré-requisitos
+
+*   Ambiente de desenvolvimento para o Raspberry Pi Pico configurado.
+*   Ferramentas de build como CMake e `make` (ou Ninja).
+
+### Passos para Compilação
+
+Crie um diretório de build:
+
 ```bash
 mkdir build
 cd build
+```
+
+Execute o CMake para configurar o projeto:
+
+```bash
 cmake ..
+```
+
+Compile o código:
+
+```bash
 make
 ```
 
-### 2. Upload para o Pico
+### Upload para o Pico
+
+1.  Pressione o botão BOOTSEL no seu Pico e conecte-o ao computador via USB.
+2.  Copie o arquivo `.uf2` gerado no diretório `build` para o dispositivo de armazenamento em massa que aparece (`RPI-RP2`).
+
 ```bash
-cp u3-i4-mpu6050.uf2 /media/[USER]/RPI-RP2/
+cp nome_do_projeto.uf2 /media/SEU_USUARIO/RPI-RP2/
 ```
 
-### 3. Monitoramento
-Conecte o Pico via USB e abra o monitor serial:
+### Monitoramento
+
+Para visualizar a saída no monitor serial, utilize uma ferramenta como `minicom` ou o monitor serial da IDE de sua preferência (ex: VS Code com a extensão Pico-W-Go).
+
 ```bash
 minicom -D /dev/ttyACM0 -b 115200
 ```
 
-## Funcionamento do Programa
+⚙️ ## Funcionamento do Programa
 
-### Loop Principal
-1. **Leitura do Sensor**: Lê valores brutos dos eixos X, Y, Z
-2. **Cálculo do Ângulo**: Converte valores para ângulo de inclinação
-3. **Mapeamento**: Mapeia ângulo para posição do servo (0-180°)
-4. **Controle do Servo**: Define posição do servo via PWM
-5. **Exibição**: Mostra dados no serial e display OLED
-6. **Alerta**: Verifica se ângulo ultrapassa limite de 60°
+O `main.c` executa um loop infinito que realiza os seguintes passos a cada 150ms:
 
-### Parâmetros Configuráveis
-- `ANGLE_ALERT_THRESHOLD`: 60.0° (limite para alerta)
-- `SERVO_MIN_ANGLE`: 0° (posição mínima do servo)
-- `SERVO_MAX_ANGLE`: 180° (posição máxima do servo)
-- Loop delay: 150ms (frequência de atualização)
+1.  **Leitura do Sensor:** A função `mpu6050_read_raw()` obtém os valores brutos de aceleração dos eixos X, Y e Z.
+2.  **Cálculo do Ângulo:** `mpu6050_get_inclination()` converte os valores brutos em um ângulo de inclinação em graus.
+3.  **Mapeamento:** `map_angle_to_servo()` converte o ângulo (-90° a +90°) para a faixa de operação do servo (0° a 180°).
+4.  **Controle do Servo:** `servo_set_angle()` ajusta a largura do pulso PWM para mover o servo para a posição calculada.
+5.  **Exibição de Dados:** `update_serial_monitor()` e `update_display()` enviam as informações para o terminal e para o display OLED, respectivamente.
 
-## Características Técnicas
-
-### MPU6050
-- **Endereço I2C**: 0x68
-- **Frequência I2C**: 400kHz
-- **Faixa de Medição**: ±2g
-- **Resolução**: 16 bits
-
-### Servo Motor
-- **Frequência PWM**: 50Hz (período 20ms)
-- **Pulso Mínimo**: 500μs (0°)
-- **Pulso Máximo**: 2500μs (180°)
-- **Pino de Controle**: GPIO 2
-
-### Display OLED
-- **Resolução**: 128x64 pixels
-- **Endereço I2C**: 0x3C
-- **Frequência I2C**: 400kHz
-
-## Saída de Dados
+📊 ## Saída de Dados
 
 ### Monitor Serial
+
+A saída no monitor serial terá o seguinte formato:
+
 ```
-AX: 1234 | AY: -567 | AZ: 8901 | Angulo: 15.23 | Servo: 105
+O sensor está inclinado em 25.43 graus. O servo está na posição 102.
 ```
 
 ### Display OLED
-- **Linha 1**: Ângulo atual (ex: "Ang.:15.2")
-- **Linha 2**: "ALERTA!" (quando aplicável)
 
-## Aplicações
+O display mostrará o ângulo de forma centralizada. Se o ângulo exceder 60 graus (positivos ou negativos), a palavra "Atencao!" aparecerá na parte superior.
 
-Este sistema pode ser utilizado em:
-- **Robótica**: Controle de braços robóticos
-- **Estabilização**: Sistemas de estabilização de plataformas
-- **Educação**: Demonstração de sensores e atuadores
-- **Prototipagem**: Base para projetos mais complexos
+```
++------------------+
+|    Atencao!      |
+|                  |
+|      Angulo      |
+|       65.1       |
+|                  |
++------------------+
+```
 
-## Dependências
+💡 ## Aplicações Potenciais
 
-- Raspberry Pi Pico SDK
-- Hardware I2C (para MPU6050 e display)
-- Hardware PWM (para servo motor)
-- Biblioteca matemática (para cálculos trigonométricos)
+Este projeto serve como base para diversas aplicações, como:
 
-## Licença
-
-Este projeto é fornecido como exemplo educacional. Sinta-se livre para modificar e adaptar conforme suas necessidades. "# teste01" 
+*   **Robótica:** Controle de braços robóticos ou garras.
+*   **Sistemas de Estabilização:** Nivelamento de plataformas ou estabilização de câmeras (gimbals).
+*   **Projetos Educacionais:** Ferramenta prática para ensinar sobre sensores, atuadores, PWM e comunicação I2C.
+*   **Interfaces Homem-Máquina:** Controle de dispositivos por meio de gestos e inclinação.
+```
